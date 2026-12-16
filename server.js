@@ -1149,7 +1149,20 @@ async function fetchQbittorrent(service) {
   if (!login.ok) throw new Error(`HTTP ${login.status}`);
   const cookie = login.headers.get('set-cookie') || '';
   const torrents = await fetchJson(`${base}/api/v2/torrents/info`, { headers: { Cookie: cookie } });
-  return { name: 'qBittorrent', state: 'Healthy', detail: `${torrents.length} active torrents`, pipeline: torrents.map((item) => ({ title: item.name || 'Unknown download', detail: `${item.progress ? Math.round(item.progress * 100) : 0}% downloaded`, service: 'qBittorrent', state: ['stalledDL', 'stalledUP'].includes(item.state) ? 'Stalled' : normalizeQueueState(item.state), progress: Math.round((item.progress || 0) * 100), needsAction: ['stalledDL', 'error'].includes(item.state), openUrl: base, torrentHash: item.hash || '' })) };
+  const states = {
+    stalledUP: 'Seeding', forcedUP: 'Seeding', uploading: 'Seeding', queuedUP: 'Seeding',
+    stalledDL: 'Stalled', forcedDL: 'Downloading', missingFiles: 'Error',
+  };
+  const pipeline = torrents.map((item) => {
+    const state = states[item.state] ?? normalizeQueueState(item.state);
+    const progress = Math.round((item.progress || 0) * 100);
+    return {
+      title: item.name || 'Unknown download', detail: `${progress}% downloaded`, service: 'qBittorrent',
+      state, progress, needsAction: state === 'Stalled' || state === 'Error',
+      openUrl: base, torrentHash: item.hash || '',
+    };
+  });
+  return { name: 'qBittorrent', state: 'Healthy', detail: `${torrents.length} active torrents`, pipeline };
 }
 
 function dockerName(value) {

@@ -167,6 +167,8 @@ Set `ORCHESTRARR_WEBHOOK_SECRET` or `webhooks.secret` in `config.json` to protec
 
 `⌘K` or `/` opens search and commands. `G` followed by a letter jumps to a page, and `[` collapses the sidebar. `Esc` closes overlays.
 
+Flow shows active, stalled, forced and queued qBittorrent uploads as **Seeding**. Stalled downloads, missing files and torrent errors require attention.
+
 Pipeline actions are deliberately narrow:
 
 - **Import now** imports completed Radarr or Sonarr downloads and removes the torrent only after the import succeeds.
