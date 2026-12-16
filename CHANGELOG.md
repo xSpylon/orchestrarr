@@ -2,6 +2,19 @@
 
 All notable changes to Orchestrarr are documented here. The project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html); before 1.0, minor versions may contain breaking changes. From 0.2.0 on, [release-please](https://github.com/googleapis/release-please) writes each new section from the `feat` and `fix` commits of that release (see [CONTRIBUTING.md](CONTRIBUTING.md#releases)).
 
+## [0.4.0](https://github.com/xSpylon/orchestrarr/compare/v0.3.1...v0.4.0) (2026-12-16)
+
+
+### Added
+
+* Add sitemap for public demo ([ce3ea0c](https://github.com/xSpylon/orchestrarr/commit/ce3ea0c082f1a25c8a2f4e8ec990342d352af708))
+* Replace browser confirms with app dialogs ([387e024](https://github.com/xSpylon/orchestrarr/commit/387e0243bd816421fe8a760467c2634354331371))
+
+
+### Fixed
+
+* Keep seeding torrents out of Requires attention ([#27](https://github.com/xSpylon/orchestrarr/issues/27)) ([06d407c](https://github.com/xSpylon/orchestrarr/commit/06d407c8f17bf9ba661df164be8a11bed52a3e74))
+
 ## [0.3.1](https://github.com/xSpylon/orchestrarr/compare/v0.3.0...v0.3.1) (2026-10-15)
 
 
