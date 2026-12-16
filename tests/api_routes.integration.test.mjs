@@ -5,6 +5,7 @@ import { spawn } from 'node:child_process';
 import { chmodSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
+import { pipelineShape } from '../src/helpers/attention.ts';
 
 async function readRequestBody(request) {
   const chunks = [];
@@ -17,7 +18,7 @@ function reply(response, status, payload, headers = {}) {
   response.end(typeof payload === 'string' ? payload : JSON.stringify(payload));
 }
 
-async function startMockServices({ failPaths = [], invalidJsonPaths = [] } = {}) {
+async function startMockServices({ failPaths = [], invalidJsonPaths = [], torrents = [{ name: 'Download', state: 'stalledDL', progress: 0.42, hash: 'abc123' }] } = {}) {
   const requests = [];
   const failedPaths = new Set(failPaths);
   const malformedPaths = new Set(invalidJsonPaths);
@@ -72,7 +73,7 @@ async function startMockServices({ failPaths = [], invalidJsonPaths = [] } = {})
     if (url.pathname === '/api/v2/get-nodes') return reply(response, 200, { nodes: [{ id: 1 }, { id: 2 }] });
     if (url.pathname === '/api/v2/cruddb') return reply(response, 200, { data: { table1ViewableCount: 3, table3ViewableCount: 0 } });
     if (url.pathname === '/api/v2/auth/login' && request.method === 'POST') return reply(response, 200, 'Ok.', { 'Set-Cookie': 'SID=synthetic; Path=/' });
-    if (url.pathname === '/api/v2/torrents/info') return reply(response, 200, [{ name: 'Download', state: 'stalledDL', progress: 0.42, hash: 'abc123' }]);
+    if (url.pathname === '/api/v2/torrents/info') return reply(response, 200, torrents);
     if (url.pathname === '/api/v2/torrents/start' || url.pathname === '/api/v2/torrents/stop') return reply(response, 200, 'Ok.');
     if (url.pathname === '/api/v2') return reply(response, 200, { response: { data: { sessions: [] } } });
     if (url.pathname === '/api' && url.searchParams.get('mode') === 'queue') return reply(response, 200, { queue: { slots: [] } });
@@ -209,6 +210,43 @@ test('live HTTP routes exercise service adapters, actions, webhooks and notifica
     assert.match(qBittorrentLogin.body, /username=admin/);
     const qBittorrentInfo = mock.requests.find((request) => request.path === '/api/v2/torrents/info');
     assert.equal(qBittorrentInfo.headers.cookie, 'SID=synthetic; Path=/');
+  } finally {
+    await app?.stop();
+    await mock.stop();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('Flow groups qBittorrent uploads as done and alerts only on stalled downloads and errors', async () => {
+  const uploads = ['stalledUP', 'forcedUP', 'uploading', 'queuedUP'];
+  const problems = ['stalledDL', 'missingFiles', 'error'];
+  const torrents = [...uploads, 'forcedDL', ...problems].map((state) => ({
+    name: state, state, progress: uploads.includes(state) ? 1 : 0.42,
+  }));
+  const directory = mkdtempSync(join(tmpdir(), 'orchestrarr-torrents-'));
+  const mock = await startMockServices({ torrents });
+  const configPath = join(directory, 'config.json');
+  writeFileSync(configPath, JSON.stringify({
+    demoMode: false,
+    qbittorrent: { url: mock.url, username: 'admin', password: 'password' },
+    auth: { mode: 'none' },
+  }));
+  let app;
+  try {
+    app = await startOrchestrarr(directory, configPath);
+    const { pipeline, alerts } = await responseJson(await fetch(`${app.url}/api/dashboard`));
+    const rows = pipeline.filter((item) => item.service === 'qBittorrent');
+    assert.deepEqual(Object.fromEntries(rows.map((item) => [item.title, [item.state, pipelineShape(item)]])), {
+      stalledUP: ['Seeding', 'done'],
+      forcedUP: ['Seeding', 'done'],
+      uploading: ['Seeding', 'done'],
+      queuedUP: ['Seeding', 'done'],
+      forcedDL: ['Downloading', 'progress'],
+      stalledDL: ['Stalled', 'attention'],
+      missingFiles: ['Error', 'attention'],
+      error: ['Error', 'attention'],
+    });
+    assert.deepEqual(alerts.filter((alert) => alert.service === 'qBittorrent').map((alert) => alert.title).sort(), problems.sort());
   } finally {
     await app?.stop();
     await mock.stop();
