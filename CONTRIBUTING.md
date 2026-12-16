@@ -34,6 +34,10 @@ Build before running the HTTP smoke tests. The Node suite includes isolated API,
 
 Describe the problem, resulting behavior and validation. For interface changes, include screenshots with synthetic data. For integration bugs, include the service version, reproduction steps and redacted logs. Security vulnerabilities follow [SECURITY.md](SECURITY.md), not public issues.
 
+## Dependency updates
+
+Scheduled Dependabot updates for npm, GitHub Actions and Docker target `dev`. GitHub always opens security updates against the default branch (`main`). Check the base branch before merging and apply security fixes on `dev` first.
+
 ## Naming conventions
 
 Use PascalCase for React component and page folders and their component files, including colocated `*.types.ts` and `*.module.scss` files. Use snake_case for server modules, helpers, hooks, libraries, UI utilities and test filenames. Keep JavaScript and TypeScript identifiers in camelCase, including hook exports such as `useDashboard`; the filename convention does not change the language convention. Preserve snake_case field names required by upstream service APIs, such as TMDb, Plex and Sonarr payloads.
