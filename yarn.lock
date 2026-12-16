@@ -649,10 +649,10 @@ __metadata:
   languageName: node
   linkType: hard
 
-"@fontsource-variable/inter@npm:^5.3.1":
-  version: 5.3.1
-  resolution: "@fontsource-variable/inter@npm:5.3.1"
-  checksum: 10c0/2a60ab350b2f0c7dad7efd85eafb8bfa9040dc090cb4c9bf09b5f2f3eea8298a5bf846fb8b7d9eb49ce8981eb42f543bfb629d6fd11ab0057b702bde5041e18a
+"@fontsource-variable/inter@npm:^5.3.2":
+  version: 5.3.2
+  resolution: "@fontsource-variable/inter@npm:5.3.2"
+  checksum: 10c0/611eb8eb357bd8379c4ae65fa791876c22c1044c9516916a043bc1b99da1858b3b9082221c4bcbd8c186d6b88687f1cf93a0ed58c1216e5d145112995cf2e771
   languageName: node
   linkType: hard
 
@@ -3910,7 +3910,7 @@ __metadata:
   resolution: "orchestrarr@workspace:."
   dependencies:
     "@eslint/js": "npm:^9"
-    "@fontsource-variable/inter": "npm:^5.3.1"
+    "@fontsource-variable/inter": "npm:^5.3.2"
     "@testing-library/dom": "npm:^10.4.2"
     "@testing-library/jest-dom": "npm:^7.0.1"
     "@testing-library/react": "npm:^16.3.3"
@@ -3925,7 +3925,7 @@ __metadata:
     eslint-plugin-react-hooks: "npm:^7.1.1"
     globals: "npm:^17.15.0"
     jsdom: "npm:^30.1.2"
-    postcss: "npm:^8.5.31"
+    postcss: "npm:^8.5.35"
     react: "npm:^19.3.1"
     react-dom: "npm:^19.3.1"
     sass: "npm:^1.109.0"
@@ -4089,7 +4089,7 @@ __metadata:
   languageName: node
   linkType: hard
 
-"postcss@npm:^8.5.26, postcss@npm:^8.5.31":
+"postcss@npm:^8.5.26":
   version: 8.5.31
   resolution: "postcss@npm:8.5.31"
   dependencies:
@@ -4097,6 +4097,17 @@ __metadata:
     picocolors: "npm:^1.1.1"
     source-map-js: "npm:^1.2.2"
   checksum: 10c0/52f94c6655f86f568a803ce9c8eb3c749e109cc711d26644c4cde953b30c1b947a2f25af3b9453de68584ac655572f46ed8e830b8ab2f21dd226b3f640992e00
+  languageName: node
+  linkType: hard
+
+"postcss@npm:^8.5.35":
+  version: 8.5.35
+  resolution: "postcss@npm:8.5.35"
+  dependencies:
+    nanoid: "npm:^3.3.20"
+    picocolors: "npm:^1.1.1"
+    source-map-js: "npm:^1.3.0"
+  checksum: 10c0/18ccb23e09799740b784e8ed2d17c0a925f5f200b333da39527b6d97ffeac062eff782215c4421f38cfa7b9d1bc7fbe3e9a7a4f211429e62dd6b3b245d95f70a
   languageName: node
   linkType: hard
 
@@ -4576,6 +4587,13 @@ __metadata:
   version: 1.2.2
   resolution: "source-map-js@npm:1.2.2"
   checksum: 10c0/d5d6dec62266834f83dd4f8a2606a196fb1a006ca5d53b0ef80ee513b7eba2f4e2ae241f4bc129ae7e9b80dea24f6e3d92b446b7e6e96be7653cab8888168a94
+  languageName: node
+  linkType: hard
+
+"source-map-js@npm:^1.3.0":
+  version: 1.3.0
+  resolution: "source-map-js@npm:1.3.0"
+  checksum: 10c0/c74634dba914a96d6da21a7adb0a9830f5c42d23e9f63ab7d07d13c1668ea152544ae5ea84de0b111e8c7f1830beb6293587c5649c7e896cb06743b23aba4545
   languageName: node
   linkType: hard
 
