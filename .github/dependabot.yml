@@ -4,6 +4,7 @@ version: 2
 # The cooldown skips versions younger than a few days, which keeps freshly published (and possibly compromised) releases out.
 updates:
   - package-ecosystem: npm
+    target-branch: dev
     directory: /
     schedule:
       interval: weekly
@@ -20,6 +21,7 @@ updates:
         update-types: [minor, patch]
 
   - package-ecosystem: github-actions
+    target-branch: dev
     directory: /
     schedule:
       interval: weekly
@@ -34,6 +36,7 @@ updates:
         patterns: ["*"]
 
   - package-ecosystem: docker
+    target-branch: dev
     directory: /
     schedule:
       interval: weekly
