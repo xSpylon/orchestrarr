@@ -550,13 +550,14 @@ async function fetchArrMediaMatch(config, mediaType, tmdbId, title) {
   }
 }
 
+class TautulliActivityError extends Error {}
+
 async function fetchTautulli(config) {
-  if (!config.tautulli.url || !config.tautulli.apiKey) throw new Error('Tautulli URL and API key are required');
-  const url = `${config.tautulli.url.replace(/\/$/, '')}/api/v2?apikey=${encodeURIComponent(config.tautulli.apiKey)}&cmd=get_activity`;
-  const response = await fetch(url);
-  if (!response.ok) throw new Error(`Tautulli returned ${response.status}`);
-  const payload = await response.json();
-  return payload?.response?.data?.sessions || [];
+  const activity = await fetchTautulliCommand(config, 'get_activity');
+  if (!Array.isArray(activity?.sessions)) {
+    throw new TautulliActivityError('Tautulli could not report Plex activity. Check the Plex connection and Plex token in Tautulli.');
+  }
+  return activity.sessions;
 }
 
 async function fetchTautulliCommand(config, command, params = '') {
@@ -565,6 +566,7 @@ async function fetchTautulliCommand(config, command, params = '') {
   const response = await fetch(url, { signal: AbortSignal.timeout(7000) });
   if (!response.ok) throw new Error(`Tautulli returned ${response.status}`);
   const payload = await response.json();
+  if (payload?.response?.result === 'error') return undefined;
   return payload?.response?.data;
 }
 
@@ -1348,7 +1350,8 @@ async function refreshDashboard() {
     services.push({ name: 'Tautulli', state: 'Healthy', detail: `${sessions.length} active sessions`, checkedAt: new Date().toISOString(), latencyMs: Date.now() - tautulliStartedAt, source: 'Tautulli' });
   } catch (error) {
     const configured = Boolean(config.tautulli.url && config.tautulli.apiKey);
-    services.push({ name: 'Tautulli', state: configured ? 'Offline' : 'Not configured', detail: configured ? error.message : unconfiguredServiceDetail, checkedAt: new Date().toISOString(), latencyMs: Date.now() - tautulliStartedAt, source: 'Tautulli' });
+    const state = error instanceof TautulliActivityError ? 'Attention' : 'Offline';
+    services.push({ name: 'Tautulli', state: configured ? state : 'Not configured', detail: configured ? error.message : unconfiguredServiceDetail, checkedAt: new Date().toISOString(), latencyMs: Date.now() - tautulliStartedAt, source: 'Tautulli' });
   }
   const libraryStartedAt = Date.now();
   try {
