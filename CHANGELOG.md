@@ -2,6 +2,18 @@
 
 All notable changes to Orchestrarr are documented here. The project uses [Semantic Versioning](https://semver.org/spec/v2.0.0.html); before 1.0, minor versions may contain breaking changes. From 0.2.0 on, [release-please](https://github.com/googleapis/release-please) writes each new section from the `feat` and `fix` commits of that release (see [CONTRIBUTING.md](CONTRIBUTING.md#releases)).
 
+## [0.5.0](https://github.com/xSpylon/orchestrarr/compare/v0.4.0...v0.5.0) (2026-12-17)
+
+
+### Added
+
+* Give every demo title original artwork and a distinct story ([#35](https://github.com/xSpylon/orchestrarr/issues/35)) ([ada52d7](https://github.com/xSpylon/orchestrarr/commit/ada52d72e39dff4c61c32dcd8ae526d9767701e0))
+
+
+### Fixed
+
+* Flag unavailable Plex activity in Tautulli health checks ([#34](https://github.com/xSpylon/orchestrarr/issues/34)) ([b9f8be5](https://github.com/xSpylon/orchestrarr/commit/b9f8be5d36fab94416e7ea1694e0dcddabd1b9fe))
+
 ## [0.4.0](https://github.com/xSpylon/orchestrarr/compare/v0.3.1...v0.4.0) (2026-12-16)
 
 
