@@ -1,7 +1,9 @@
+import { demoTitles } from './demo_titles.js';
+
 const poster = (name) => '/demo/posters/' + name + '.png';
 const dayMs = 86400000;
 
-const posterSlug = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+const posterSlug = (title) => title.toLowerCase().replaceAll("'", '').replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
 
 export const demoProfileNames = ['small', 'medium', 'large'];
 export const defaultDemoProfile = 'medium';
@@ -31,31 +33,18 @@ const catalogSeeds = [
   { id: 900012, title: 'The Last Cartographer', mediaType: 'movie', year: 2021, poster: poster('the_last_cartographer'), overview: 'A mapmaker redraws a city after its streets begin changing places at night.', runtime: 114, genres: ['Adventure', 'Mystery'], voteAverage: 7.9, voteCount: 1108, rating: { rottenTomatoes: 89, imdb: 7.9, metacritic: 77 } }
 ];
 
-const titlePrefixes = ['Amber', 'Atlas', 'Blue', 'Copper', 'Cinder', 'Cloud', 'Crimson', 'Distant', 'Electric', 'Fallow', 'Golden', 'Harbor', 'Hidden', 'Iron', 'Juniper', 'Kinetic', 'Lumen', 'Midnight', 'Morrow', 'Nova', 'Opal', 'Paper', 'Quartz', 'Redwood', 'Silver', 'Tide', 'Umbra', 'Violet', 'Winter', 'Yellow'];
-const titleNouns = ['Atlas', 'Circuit', 'Cove', 'Field', 'Garden', 'Harbor', 'House', 'Ledger', 'Line', 'Mile', 'Orchard', 'Passage', 'Radio', 'River', 'Room', 'Station', 'Valley', 'Window'];
-const overviewOpeners = ['A patient crew', 'An unlikely pair', 'A young archivist', 'A retired engineer', 'Three friends', 'A night operator', 'A missing cartographer', 'A family of makers', 'A quiet investigator', 'A group of volunteers'];
-const overviewActions = ['follows a trail that appears only at low tide', 'finds a message hidden inside an ordinary machine', 'returns to a place that no longer exists on any map', 'tries to keep a fragile community together through one difficult season', 'discovers that a familiar routine has been quietly changing for years', 'crosses an unfamiliar landscape to repair an old promise', 'opens a door that should have remained sealed', 'records a signal from somewhere beyond the weather', 'reconstructs a story from fragments left by strangers', 'learns that every answer creates a more personal question'];
-const genres = [['Drama', 'Mystery'], ['Science Fiction', 'Drama'], ['Adventure', 'Mystery'], ['Thriller', 'Drama'], ['Fantasy', 'Drama'], ['Crime', 'Mystery'], ['Science Fiction', 'Thriller']];
 const castNames = ['Ada Mercer', 'Jon Bell', 'Rhea Sol', 'Milo Hart', 'Mara Quill', 'Tomas Reed', 'Nell Aran', 'Ivo Chen', 'Sana Vale', 'Oren Pike', 'Lio Marsh', 'Vera North'];
 
-function generatedCatalogItem(index) {
-  const prefix = titlePrefixes[index % titlePrefixes.length];
-  const noun = titleNouns[Math.floor(index / titlePrefixes.length) % titleNouns.length];
-  const mediaType = index % 3 === 1 || index % 7 === 0 ? 'tv' : 'movie';
-  const year = 2016 + (index * 7) % 11;
+function catalogItem(item, index) {
   const rating = Number((7.1 + ((index * 13) % 15) / 10).toFixed(1));
-  const title = prefix + ' ' + noun;
   return {
-    id: 900013 + index, title, mediaType, year, poster: poster(posterSlug(title)),
-    overview: overviewOpeners[index % overviewOpeners.length] + ' ' + overviewActions[(index * 3) % overviewActions.length] + '.',
-    runtime: mediaType === 'tv' ? 42 + (index * 5) % 19 : 91 + (index * 11) % 45,
-    genres: genres[index % genres.length], voteAverage: rating, voteCount: 180 + ((index * 317) % 6200),
-    rating: { rottenTomatoes: 72 + ((index * 7) % 27), imdb: rating, metacritic: 61 + ((index * 11) % 34) },
-    seasons: mediaType === 'tv' ? 2 + (index % 4) : 0, episodesPerSeason: mediaType === 'tv' ? 6 + (index % 5) : 0
+    ...item, poster: poster(posterSlug(item.title)),
+    voteAverage: rating, voteCount: 180 + ((index * 317) % 6200),
+    rating: { rottenTomatoes: 72 + ((index * 7) % 27), imdb: rating, metacritic: 61 + ((index * 11) % 34) }
   };
 }
 
-const catalog = [...catalogSeeds, ...Array.from({ length: 86 }, (_, index) => generatedCatalogItem(index))].map((item, index) => ({
+const catalog = [...catalogSeeds, ...demoTitles.map(catalogItem)].map((item, index) => ({
   ...item, seasons: item.mediaType === 'tv' ? item.seasons || 2 + (index % 4) : 0, episodesPerSeason: item.mediaType === 'tv' ? item.episodesPerSeason || 6 + (index % 5) : 0
 }));
 
