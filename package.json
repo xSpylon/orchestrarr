@@ -42,7 +42,7 @@
     "jsdom": "^30.1.2",
     "postcss": "^8.5.31",
     "sass": "^1.109.0",
-    "stylelint": "^17.16.0",
+    "stylelint": "^18.2.0",
     "stylelint-config-recommended-scss": "^17.0.1",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.75.0",
