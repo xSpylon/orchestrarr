@@ -18,7 +18,7 @@ function reply(response, status, payload, headers = {}) {
   response.end(typeof payload === 'string' ? payload : JSON.stringify(payload));
 }
 
-async function startMockServices({ failPaths = [], invalidJsonPaths = [], torrents = [{ name: 'Download', state: 'stalledDL', progress: 0.42, hash: 'abc123' }] } = {}) {
+async function startMockServices({ activity, failPaths = [], invalidJsonPaths = [], torrents = [{ name: 'Download', state: 'stalledDL', progress: 0.42, hash: 'abc123' }] } = {}) {
   const requests = [];
   const failedPaths = new Set(failPaths);
   const malformedPaths = new Set(invalidJsonPaths);
@@ -75,6 +75,7 @@ async function startMockServices({ failPaths = [], invalidJsonPaths = [], torren
     if (url.pathname === '/api/v2/auth/login' && request.method === 'POST') return reply(response, 200, 'Ok.', { 'Set-Cookie': 'SID=synthetic; Path=/' });
     if (url.pathname === '/api/v2/torrents/info') return reply(response, 200, torrents);
     if (url.pathname === '/api/v2/torrents/start' || url.pathname === '/api/v2/torrents/stop') return reply(response, 200, 'Ok.');
+    if (url.pathname === '/api/v2' && url.searchParams.get('cmd') === 'get_activity' && activity) return reply(response, 200, { response: activity });
     if (url.pathname === '/api/v2') return reply(response, 200, { response: { data: { sessions: [] } } });
     if (url.pathname === '/api' && url.searchParams.get('mode') === 'queue') return reply(response, 200, { queue: { slots: [] } });
     if (url.pathname === '/graphql') return reply(response, 200, { data: { info: { os: { uptime: 3600 } }, array: { state: 'STARTED', capacity: { kilobytes: { free: 10, used: 20, total: 30 } }, disks: [] } } });
@@ -332,3 +333,36 @@ test('protected deployments authenticate webhooks with their dedicated secret', 
     assert.equal((await fetch(`${app.url}/api/dashboard`)).status, 401, 'webhook auth must not make the dashboard public');
   } finally { await app?.stop(); rmSync(directory, { recursive: true, force: true }); }
 });
+
+for (const [scenario, activity, valid] of [
+  ['missing sessions', { result: 'success', data: {} }, false],
+  ['API error', { result: 'error', message: 'synthetic private detail', data: { sessions: [] } }, false],
+  ['idle Plex', { result: 'success', data: { sessions: [] } }, true],
+]) {
+  test(`Tautulli activity check with ${scenario}`, async (t) => {
+    const directory = mkdtempSync(join(tmpdir(), 'orchestrarr-tautulli-'));
+    t.after(() => rmSync(directory, { recursive: true, force: true }));
+    const mock = await startMockServices({ activity });
+    t.after(mock.stop);
+    const configPath = join(directory, 'config.json');
+    writeFileSync(configPath, JSON.stringify({
+      demoMode: false,
+      plex: { url: mock.url, token: 'plex-token' },
+      tautulli: { url: mock.url, apiKey: 'tautulli-key' },
+    }));
+    const app = await startOrchestrarr(directory, configPath);
+    t.after(app.stop);
+    const dashboard = await (await fetch(`${app.url}/api/dashboard`)).json();
+    expectServiceState(dashboard.services, 'Plex', 'Healthy');
+    expectServiceState(dashboard.services, 'Tautulli', valid ? 'Healthy' : 'Attention');
+    const alert = dashboard.alerts.find((item) => item.relatedId === 'Tautulli');
+    const check = await fetch(`${app.url}/api/test-service?name=Tautulli`, { method: 'POST' });
+    assert.equal(check.ok, valid);
+    if (valid) assert.equal(alert, undefined);
+    else {
+      assert.match(alert.detail, /Plex token/);
+      assert.doesNotMatch(alert.detail, /private detail/);
+      assert.equal((await check.json()).error, alert.detail);
+    }
+  });
+}

@@ -106,6 +106,8 @@ The Services page separates these states:
 
 A zero count is not used to imply a healthy service when the adapter is unavailable or not configured.
 
+Orchestrarr checks Tautulli’s connection to Plex separately from its own Plex connection. An empty session list means no one is watching. If Tautulli reports an error or omits the session list, Orchestrarr raises a Tautulli alert and the connection test fails. Check the Plex server connection and token in Tautulli, even if Plex itself is healthy.
+
 ## Troubleshooting
 
 | Symptom | Check |
