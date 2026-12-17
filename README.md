@@ -17,7 +17,7 @@
 
 Orchestrarr brings Plex, Sonarr, Radarr, Jellyseerr and related services into one dashboard. See what needs attention, inspect the details and take action without jumping between service interfaces.
 
-https://github.com/user-attachments/assets/80bdb961-2260-4fbe-b349-b6e36f45a2e5
+https://github.com/user-attachments/assets/853ca62e-31ac-44f0-8202-07161db897a8
 
 > **Early beta** · self-hosted · [AGPL-3.0 licensed](LICENSE)
 
