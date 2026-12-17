@@ -52,7 +52,7 @@ Demo mode is useful for previews, screenshots and first-time setup.
 - Set <code>demoMode</code> to <code>true</code> in <code>config.json</code>.
 - Disable it from Settings or with <code>DEMO_MODE=false</code>, then configure the services you want to use.
 
-An explicit saved setting wins over the environment default. When demo mode is active, the dashboard shows a persistent banner. Demo data never requires real service credentials. The catalog, users, history and service events are synthetic, and the local posters in public/demo/posters/ are original fictional placeholder artwork. Demo mode does not call external metadata services.
+An explicit saved setting wins over the environment default. When demo mode is active, the dashboard shows a persistent banner. Demo data never requires real service credentials. The full catalog contains 98 fictional movies and shows. Each has a synopsis and a local poster in <code>public/demo/posters/</code>. Each profile shows a selection of these titles and simulates users, history and service events. Demo mode does not call external metadata services.
 
 Actions work on the demo data: approving and declining requests, requesting a title, importing, blocklisting, pausing, resuming, searching and dismissing alerts. Each browser gets its own changes through an <code>orchestrarr_demo</code> cookie. They are kept in memory only, never written to disk or sent to a service, and reset when the server restarts.
 

@@ -21,4 +21,4 @@ The unmodified TMDB logo in `public/reference_tmdb.svg` comes from [TMDB's appro
 
 Plex, TMDB, IMDb, Rotten Tomatoes, Metacritic and connected-service names or marks belong to their respective owners. Orchestrarr is an independent project and does not imply affiliation or endorsement. Operators supply their own service access and API keys. Open-sourcing the dashboard does not grant rights to redistribute films, posters or third-party data.
 
-The images under public/demo/posters/ are original fictional demo artwork generated for Orchestrarr. They do not depict real titles, characters, people or service logos and are included only as local placeholder artwork for demo mode.
+The posters in `public/demo/posters/` are original artwork created for Orchestrarr’s fictional demo catalogue. Some titles may share a name with an existing work. The demo uses local images and does not source posters from film or television catalogues.
